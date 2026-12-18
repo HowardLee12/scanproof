@@ -11,7 +11,7 @@ It runs [Trivy](https://github.com/aquasecurity/trivy) for vulnerabilities and e
 | `report.pdf` | A short report for auditors: verdict, image digest (or directory and tree digest), change, findings, exceptions |
 | `manifest.json` | SHA-256 of each file, so anyone can check later that nothing was changed |
 
-It can also post the result to Discord or Slack, keep every scan in an S3 bucket, and turn a quarter of stored scans into a **period summary** for auditors: coverage, remediation against your SLA, and full lists of scans and findings to sample from.
+It can also post the result to Discord, Slack or Google Chat, keep every scan in an S3 bucket, and turn a quarter of stored scans into a **period summary** for auditors: coverage, remediation against your SLA, and full lists of scans and findings to sample from.
 
 ScanProof does not replace your scanner or your registry's scanning. It answers a different question: for every image you deployed, was it checked before release, what was known at the time, and can you prove it?
 
@@ -177,12 +177,15 @@ Without `artifact`, an exception applies to every image and directory the file i
 
 ## Notifications
 
-Set either or both webhook URLs as secrets:
+Set any of these webhook URLs as secrets:
 
 - `SCANPROOF_DISCORD_WEBHOOK_URL`
 - `SCANPROOF_SLACK_WEBHOOK_URL`
+- `SCANPROOF_GOOGLE_CHAT_WEBHOOK_URL` (an incoming webhook of a Chat space)
 
-`--notify` controls when to post: `violation` (default), `always` or `never`. Webhook URLs must use HTTPS and never appear in logs or error messages. Discord messages cannot ping `@everyone` or anyone else, whatever the image or package names contain.
+`--notify` controls when to post: `violation` (default), `always` or `never`. Webhook URLs must use HTTPS and never appear in logs or error messages. Discord messages cannot ping `@everyone` or anyone else, whatever the image or package names contain. Google Chat gets a card whose scan text is HTML-escaped, so it cannot add HTML formatting, links or mentions; phone notifications show the card's plain-text title and summary.
+
+A Google Chat space accepts about one webhook message per second. ScanProof does not retry, so a CI matrix that scans many images at once may lose some messages with HTTP 429; give each job its own space, or post only on `violation`.
 
 ## Command-line flags
 

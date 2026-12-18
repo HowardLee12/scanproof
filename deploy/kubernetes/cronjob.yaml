@@ -56,7 +56,8 @@ spec:
               envFrom:
                 # AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY for the store (or
                 # use workload identity instead), and the optional
-                # SCANPROOF_DISCORD_WEBHOOK_URL / SCANPROOF_SLACK_WEBHOOK_URL.
+                # SCANPROOF_DISCORD_WEBHOOK_URL / SCANPROOF_SLACK_WEBHOOK_URL /
+                # SCANPROOF_GOOGLE_CHAT_WEBHOOK_URL.
                 - secretRef:
                     name: scanproof-store
                 # TRIVY_USERNAME / TRIVY_PASSWORD for pulling images that have

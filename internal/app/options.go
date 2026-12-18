@@ -120,8 +120,8 @@ func scanFlagSet(stderr io.Writer, opts *scanOptions, mode, when *string) *flag.
 	fs.Usage = func() {
 		fmt.Fprint(stderr, scanUsage)
 		fs.PrintDefaults()
-		fmt.Fprintf(stderr, "\nChat notifications go to the webhooks in %s and %s.\n",
-			notify.EnvDiscordWebhook, notify.EnvSlackWebhook)
+		fmt.Fprintf(stderr, "\nChat notifications go to the webhooks in %s, %s and %s.\n",
+			notify.EnvDiscordWebhook, notify.EnvSlackWebhook, notify.EnvGoogleChatWebhook)
 	}
 	return fs
 }

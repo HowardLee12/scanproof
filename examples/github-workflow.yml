@@ -27,6 +27,7 @@ jobs:
         env:
           SCANPROOF_DISCORD_WEBHOOK_URL: ${{ secrets.SCANPROOF_DISCORD_WEBHOOK_URL }}
           SCANPROOF_SLACK_WEBHOOK_URL: ${{ secrets.SCANPROOF_SLACK_WEBHOOK_URL }}
+          SCANPROOF_GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.SCANPROOF_GOOGLE_CHAT_WEBHOOK_URL }}
 
       # Keep the evidence somewhere that outlives GitHub's artifact retention,
       # for example an S3 bucket with Object Lock.

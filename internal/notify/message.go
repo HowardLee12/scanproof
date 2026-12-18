@@ -1,6 +1,6 @@
-// Package notify sends a short scan summary to chat webhooks (Discord and
-// Slack). Webhook URLs contain credentials, so they come from environment
-// variables and never appear in logs or errors.
+// Package notify sends a short scan summary to chat webhooks (Discord,
+// Slack and Google Chat). Webhook URLs contain credentials, so they come
+// from environment variables and never appear in logs or errors.
 package notify
 
 import (
