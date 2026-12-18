@@ -13,8 +13,9 @@ import (
 
 // Environment variables that hold webhook URLs.
 const (
-	EnvDiscordWebhook = "SCANPROOF_DISCORD_WEBHOOK_URL"
-	EnvSlackWebhook   = "SCANPROOF_SLACK_WEBHOOK_URL"
+	EnvDiscordWebhook    = "SCANPROOF_DISCORD_WEBHOOK_URL"
+	EnvSlackWebhook      = "SCANPROOF_SLACK_WEBHOOK_URL"
+	EnvGoogleChatWebhook = "SCANPROOF_GOOGLE_CHAT_WEBHOOK_URL"
 )
 
 // maxErrorBody bounds how much of a webhook's error response is reported.
@@ -32,6 +33,7 @@ func TargetsFromEnv(getenv func(string) string) []Target {
 	candidates := []Target{
 		{Name: "Discord", URL: getenv(EnvDiscordWebhook), build: DiscordPayload},
 		{Name: "Slack", URL: getenv(EnvSlackWebhook), build: SlackPayload},
+		{Name: "Google Chat", URL: getenv(EnvGoogleChatWebhook), build: GoogleChatPayload},
 	}
 	out := make([]Target, 0, len(candidates))
 	for _, t := range candidates {
@@ -50,8 +52,8 @@ type Sender struct {
 
 // Send posts m to target. Errors never contain the webhook URL.
 func (s Sender) Send(ctx context.Context, target Target, m Message) error {
-	u, err := url.Parse(strings.TrimSpace(target.URL))
-	if err != nil || u.Scheme != "https" || u.Host == "" {
+	u, ok := httpsURL(target.URL)
+	if !ok {
 		return fmt.Errorf("%s webhook URL must be a valid https:// URL", target.Name)
 	}
 	body, err := target.build(m)
@@ -75,9 +77,19 @@ func (s Sender) Send(ctx context.Context, target Target, m Message) error {
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		snippet, _ := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
-		return fmt.Errorf("send to %s: HTTP %d %s", target.Name, resp.StatusCode, strings.TrimSpace(string(snippet)))
+		// Error bodies may be pretty-printed JSON or HTML: keep them on one line.
+		return fmt.Errorf("send to %s: HTTP %d %s", target.Name, resp.StatusCode, strings.Join(strings.Fields(string(snippet)), " "))
 	}
 	return nil
+}
+
+// httpsURL parses s and accepts only an absolute https URL.
+func httpsURL(s string) (*url.URL, bool) {
+	u, err := url.Parse(strings.TrimSpace(s))
+	if err != nil || u.Scheme != "https" || u.Host == "" {
+		return nil, false
+	}
+	return u, true
 }
 
 // redact drops the URL that net/http includes in transport errors.

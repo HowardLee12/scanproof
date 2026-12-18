@@ -30,7 +30,7 @@ inputs:
     required: false
     default: "true"
   notify:
-    description: When to post to the webhooks in SCANPROOF_DISCORD_WEBHOOK_URL / SCANPROOF_SLACK_WEBHOOK_URL (violation, always, never).
+    description: When to post to the webhooks in SCANPROOF_DISCORD_WEBHOOK_URL / SCANPROOF_SLACK_WEBHOOK_URL / SCANPROOF_GOOGLE_CHAT_WEBHOOK_URL (violation, always, never).
     required: false
     default: violation
   store:
