@@ -213,14 +213,56 @@ func TestNotifiesConfiguredWebhook(t *testing.T) {
 	default:
 		t.Fatal("no notification was sent")
 	}
+	if !strings.Contains(h.stderr.String(), "scanproof: Discord notification sent\n") {
+		t.Errorf("a sent notification must be logged, stderr %q", h.stderr.String())
+	}
+	if strings.Contains(h.stderr.String(), srv.URL) {
+		t.Error("the log must not contain the webhook URL")
+	}
 }
 
 func TestNotificationFailureOnlyWarns(t *testing.T) {
 	h := newHarness()
 	h.env["SCANPROOF_SLACK_WEBHOOK_URL"] = "http://insecure.example/hook"
 	code := h.run("scan", "--trivy-results", fixture, "--out", t.TempDir(), "--pdf=false")
-	if code != 0 || !strings.Contains(h.stderr.String(), "notification") {
+	if code != 0 || !strings.Contains(h.stderr.String(), "Slack notification failed") {
 		t.Fatalf("code %d, stderr %q", code, h.stderr.String())
+	}
+	if strings.Contains(h.stderr.String(), "notification sent") {
+		t.Errorf("a failed notification must not be logged as sent, stderr %q", h.stderr.String())
+	}
+}
+
+func TestOneFailedTargetDoesNotStopTheOthers(t *testing.T) {
+	received := make(chan []byte, 2)
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		received <- body
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+
+	h := newHarness()
+	h.client = srv.Client()
+	// Slack comes before Google Chat in TargetsFromEnv, and fails before any request.
+	h.env["SCANPROOF_SLACK_WEBHOOK_URL"] = "http://insecure.example/services/secret-slack"
+	h.env["SCANPROOF_GOOGLE_CHAT_WEBHOOK_URL"] = srv.URL + "/v1/spaces/A/messages?key=k&token=secret-gchat"
+	if code := h.run("scan", "--trivy-results", fixture, "--out", t.TempDir(), "--pdf=false"); code != 0 {
+		t.Fatalf("code %d: %s", code, h.stderr.String())
+	}
+	stderr := h.stderr.String()
+	for _, want := range []string{"scanproof: warning: Slack notification failed: ", "scanproof: Google Chat notification sent\n"} {
+		if !strings.Contains(stderr, want) {
+			t.Errorf("stderr lacks %q: %q", want, stderr)
+		}
+	}
+	for _, leak := range []string{"Slack notification sent", "secret-slack", "secret-gchat", srv.URL} {
+		if strings.Contains(stderr, leak) {
+			t.Errorf("stderr must not contain %q: %q", leak, stderr)
+		}
+	}
+	if len(received) != 1 {
+		t.Errorf("Google Chat posts = %d, want 1", len(received))
 	}
 }
 

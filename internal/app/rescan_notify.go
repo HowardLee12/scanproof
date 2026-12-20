@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/http"
 
 	"github.com/HowardLee12/scanproof/internal/inventory"
 	"github.com/HowardLee12/scanproof/internal/notify"
@@ -53,16 +52,7 @@ func sendRescanNotification(ctx context.Context, opts rescanOptions, env Env, ou
 		MoreViolations: more,
 		ReportID:       "rescan " + env.Now().UTC().Format("2006-01-02"),
 	}
-	client := env.HTTPClient
-	if client == nil {
-		client = &http.Client{Timeout: notifyTimeout}
-	}
-	sender := notify.Sender{Client: client, UserAgent: "scanproof/" + Version + " (+https://github.com/HowardLee12/scanproof)"}
-	for _, t := range targets {
-		if err := sender.Send(ctx, t, msg); err != nil {
-			fmt.Fprintf(env.Stderr, "scanproof: warning: %s notification failed: %v\n", t.Name, err)
-		}
-	}
+	postToTargets(ctx, env, targets, msg)
 }
 
 // rescanAttention lists the images and directories that have violations or

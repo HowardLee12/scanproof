@@ -5,7 +5,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"net/http"
 	"os"
 	"runtime"
 	"strings"
@@ -303,15 +302,5 @@ func sendNotifications(ctx context.Context, opts scanOptions, env Env, doc repor
 	if len(targets) == 0 {
 		return
 	}
-	client := env.HTTPClient
-	if client == nil {
-		client = &http.Client{Timeout: notifyTimeout}
-	}
-	sender := notify.Sender{Client: client, UserAgent: "scanproof/" + Version + " (+https://github.com/HowardLee12/scanproof)"}
-	msg := notify.NewMessage(doc)
-	for _, t := range targets {
-		if err := sender.Send(ctx, t, msg); err != nil {
-			fmt.Fprintf(env.Stderr, "scanproof: warning: %s notification failed: %v\n", t.Name, err)
-		}
-	}
+	postToTargets(ctx, env, targets, notify.NewMessage(doc))
 }
