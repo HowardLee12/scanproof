@@ -89,6 +89,8 @@ Run the rescan as a CronJob inside the cluster. It reads the pod list through th
    kubectl -n scanproof logs -f job/scanproof-rescan-test
    ```
 
+   When the run posts to a webhook (with the default `--notify=violation`, only if something needs attention), a line such as `scanproof: Google Chat notification sent` near the end of the log confirms the post went through.
+
 The CronJob keeps away from GPU nodes. It only needs CPU, and it must not cause a GPU node to scale up. If your GPU nodes use a different label than `nvidia.com/gpu.present`, change the affinity rule. Pulled images go to the pod's ephemeral storage, so raise `ephemeral-storage` if you run images larger than about 15 GB that have no stored SBOM.
 
 ## Amazon ECS

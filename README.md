@@ -185,6 +185,8 @@ Set any of these webhook URLs as secrets:
 
 `--notify` controls when to post: `violation` (default), `always` or `never`. Webhook URLs must use HTTPS and never appear in logs or error messages. Discord messages cannot ping `@everyone` or anyone else, whatever the image or package names contain. Google Chat gets a card whose scan text is HTML-escaped, so it cannot add HTML formatting, links or mentions; phone notifications show the card's plain-text title and summary.
 
+Each post is logged on stderr: `scanproof: Discord notification sent`, or `scanproof: warning: Discord notification failed: …`. A failed post never changes the exit code.
+
 A Google Chat space accepts about one webhook message per second. ScanProof does not retry, so a CI matrix that scans many images at once may lose some messages with HTTP 429; give each job its own space, or post only on `violation`.
 
 ## Command-line flags

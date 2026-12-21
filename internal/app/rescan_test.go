@@ -91,6 +91,9 @@ func TestRescanUsesStoredSBOMAndPullsTheRest(t *testing.T) {
 	if len(received) != 0 {
 		t.Error("a rescan sends one notification, not one per image")
 	}
+	if strings.Count(h.stderr.String(), "scanproof: Discord notification sent\n") != 1 {
+		t.Errorf("the summary notification must be logged once, stderr %q", h.stderr.String())
+	}
 	if !strings.Contains(h.stdout.String(), "2 images rescanned") {
 		t.Errorf("stdout = %q", h.stdout.String())
 	}
